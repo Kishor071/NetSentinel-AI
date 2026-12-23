@@ -26,10 +26,21 @@ venv/
 *.tmp
 *.bak
 
-# Dataset files (large files)
-data/raw/
-data/processed/
+# Dataset files
+dataset/raw/
+dataset/processed/
 
-# Trained ML models (can be added later if needed)
+# Trained ML models
 *.pkl
 *.joblib
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Network packet capture files
+*.pcap
+*.pcapng
+
+# Windows system files
+Thumbs.db
+desktop.ini
