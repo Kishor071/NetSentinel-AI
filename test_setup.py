@@ -5,12 +5,13 @@ import sklearn
 import scapy
 import mysql.connector
 import joblib
+from importlib.metadata import version
 
 print("================================")
-print(" NetSentinel AI Setup Successful")
+print("NetSentinel AI Setup Successful")
 print("================================")
 
-print("Flask:", flask.__version__)
+print("Flask:", version("flask"))
 print("Pandas:", pandas.__version__)
 print("NumPy:", numpy.__version__)
 print("Scikit-learn:", sklearn.__version__)
