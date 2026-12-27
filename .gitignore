@@ -1,7 +1,7 @@
-
 # Python cache files
 __pycache__/
 *.py[cod]
+*.pyc
 
 # Virtual environment
 venv/
@@ -29,9 +29,6 @@ venv/
 # Dataset files
 dataset/raw/
 dataset/processed/
-*.joblib
-*.pkl
-.ipynb_checkpoints/
 
 # Trained ML models
 *.pkl
