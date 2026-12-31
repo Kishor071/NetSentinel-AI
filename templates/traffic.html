@@ -1,0 +1,493 @@
+
+{% extends "base.html" %}
+
+{% block title %}Traffic Monitoring | NetSentinel-AI{% endblock %}
+
+{% block content %}
+
+<style>
+    .traffic-container {
+        padding: 24px;
+        color: #25364a;
+    }
+
+    .traffic-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .traffic-header h2 {
+        font-size: 25px;
+        font-weight: 700;
+        color: #172b4d;
+        margin-bottom: 5px;
+    }
+
+    .traffic-subtitle {
+        font-size: 13px;
+        color: #8491a3;
+    }
+
+    .traffic-card {
+        background: #ffffff;
+        border: 1px solid #e5eaf0;
+        border-radius: 10px;
+        padding: 19px;
+        height: 100%;
+        box-shadow: 0 2px 8px rgba(20,40,70,0.04);
+    }
+
+    .traffic-card-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #718096;
+        margin-bottom: 13px;
+    }
+
+    .traffic-card-value {
+        font-size: 27px;
+        font-weight: 700;
+        color: #172b4d;
+        margin: 0;
+    }
+
+    .traffic-card-note {
+        font-size: 11px;
+        color: #8995a5;
+        margin-top: 7px;
+    }
+
+    .traffic-panel {
+        background: #ffffff;
+        border: 1px solid #e5eaf0;
+        border-radius: 10px;
+        margin-top: 24px;
+        box-shadow: 0 2px 8px rgba(20,40,70,0.04);
+    }
+
+    .traffic-panel-header {
+        padding: 20px;
+        border-bottom: 1px solid #edf0f4;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .traffic-panel-header h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+        color: #243247;
+    }
+
+    .traffic-table-wrapper {
+        padding: 10px 20px 20px;
+    }
+
+    .traffic-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+    }
+
+    .traffic-table th {
+        padding: 15px 12px;
+        font-size: 11px;
+        color: #718096;
+        font-weight: 700;
+        text-transform: uppercase;
+        border-bottom: 1px solid #e8edf3;
+        white-space: nowrap;
+    }
+
+    .traffic-table td {
+        padding: 15px 12px;
+        font-size: 12px;
+        color: #43536a;
+        border-bottom: 1px solid #f0f2f5;
+        white-space: nowrap;
+    }
+
+    .traffic-table tbody tr:hover {
+        background: #f8faff;
+    }
+
+    .protocol-badge {
+        background: #eaf1fb;
+        color: #315f9b;
+        padding: 5px 9px;
+        border-radius: 5px;
+        font-weight: 700;
+        font-size: 10px;
+    }
+
+    .traffic-search {
+        border: 1px solid #dce3ec;
+        border-radius: 6px;
+        padding: 9px 12px;
+        font-size: 12px;
+        width: 220px;
+    }
+
+    .traffic-search:focus,
+    .traffic-filter:focus {
+        outline: none;
+        border-color: #3976c9;
+    }
+
+    .traffic-filter {
+        border: 1px solid #dce3ec;
+        border-radius: 6px;
+        padding: 9px 12px;
+        font-size: 12px;
+        color: #43536a;
+        background: #ffffff;
+    }
+
+    .traffic-footer {
+        text-align: right;
+        font-size: 11px;
+        color: #8995a5;
+        margin-top: 18px;
+    }
+
+    @media(max-width: 768px) {
+        .traffic-container {
+            padding: 14px;
+        }
+
+        .traffic-search {
+            width: 100%;
+        }
+    }
+</style>
+
+
+<div class="traffic-container">
+
+    <!-- PAGE HEADER -->
+
+    <div class="traffic-header">
+
+        <div>
+            <h2>Traffic Monitoring</h2>
+
+            <p class="traffic-subtitle">
+                Monitor network flows, protocols and communication endpoints.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <button class="btn btn-outline-secondary btn-sm"
+                    onclick="window.location.reload()">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Refresh
+            </button>
+
+            <button class="btn btn-outline-primary btn-sm"
+                    onclick="exportTrafficCSV()">
+                <i class="bi bi-download me-1"></i>
+                Export CSV
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRAFFIC SUMMARY -->
+
+    <div class="row g-3">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="traffic-card">
+
+                <div class="traffic-card-label">
+                    TOTAL NETWORK FLOWS
+                </div>
+
+                <h3 class="traffic-card-value">
+                    {{ traffic_records|length }}
+                </h3>
+
+                <p class="traffic-card-note">
+                    Recorded communication flows
+                </p>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+            <div class="traffic-card">
+
+                <div class="traffic-card-label">
+                    TOTAL PACKETS
+                </div>
+
+                <h3 class="traffic-card-value">
+                    {{ "{:,}".format(traffic_records|sum(attribute='total_packets')) }}
+                </h3>
+
+                <p class="traffic-card-note">
+                    Packets across recorded flows
+                </p>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+            <div class="traffic-card">
+
+                <div class="traffic-card-label">
+                    TOTAL DATA TRANSFERRED
+                </div>
+
+                <h3 class="traffic-card-value">
+                    {{ "%.2f"|format((traffic_records|sum(attribute='total_bytes')) / 1048576) }} MB
+                </h3>
+
+                <p class="traffic-card-note">
+                    Aggregate recorded data volume
+                </p>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+            <div class="traffic-card">
+
+                <div class="traffic-card-label">
+                    PROTOCOLS OBSERVED
+                </div>
+
+                <h3 class="traffic-card-value">
+                    {{ traffic_records|map(attribute='protocol')|unique|list|length }}
+                </h3>
+
+                <p class="traffic-card-note">
+                    Distinct protocol values recorded
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- NETWORK TRAFFIC TABLE -->
+
+    <div class="traffic-panel">
+
+        <div class="traffic-panel-header">
+
+            <div>
+                <h5>Network Flow Records</h5>
+
+                <small class="text-muted">
+                    Communication details retrieved from MySQL
+                </small>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <input
+                    type="text"
+                    id="trafficSearch"
+                    class="traffic-search"
+                    placeholder="Search IP, protocol, flow..."
+                    onkeyup="filterTraffic()"
+                >
+
+                <select
+                    id="protocolFilter"
+                    class="traffic-filter"
+                    onchange="filterTraffic()">
+
+                    <option value="">All Protocols</option>
+                    {% for protocol in traffic_records|map(attribute='protocol')|unique|sort %}
+                        {% if protocol %}
+                            <option value="{{ protocol|upper }}">
+                                {{ protocol|upper }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <div class="traffic-table-wrapper">
+
+            <div class="table-responsive">
+
+                <table class="traffic-table">
+
+                    <thead>
+                        <tr>
+                            <th>Flow ID</th>
+                            <th>Source IP</th>
+                            <th>Destination IP</th>
+                            <th>Source Port</th>
+                            <th>Destination Port</th>
+                            <th>Protocol</th>
+                            <th>Packets</th>
+                            <th>Bytes</th>
+                            <th>Classification</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody id="trafficTableBody">
+
+                        {% for record in traffic_records %}
+
+                        <tr>
+
+                            <td>{{ record.flow_id }}</td>
+
+                            <td>{{ record.source_ip }}</td>
+
+                            <td>{{ record.destination_ip }}</td>
+
+                            <td>{{ record.source_port or 'N/A' }}</td>
+
+                            <td>{{ record.destination_port or 'N/A' }}</td>
+
+                            <td>
+                                <span class="protocol-badge">
+                                    {{ record.protocol or 'N/A' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ "{:,}".format(record.total_packets or 0) }}
+                            </td>
+
+                            <td>
+                                {{ "{:,}".format(record.total_bytes or 0) }}
+                            </td>
+
+                            <td>
+                                {{ record.final_classification or 'Unknown' }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <strong>No network flow records available.</strong>
+                                <br>
+                                <small class="text-muted">
+                                    Records will appear when detection data is received.
+                                </small>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="traffic-footer">
+        NetSentinel-AI | Network Traffic Monitoring
+    </div>
+
+</div>
+
+
+<!-- SEARCH AND FILTER -->
+
+<script>
+
+    function filterTraffic() {
+
+        const search = document
+            .getElementById("trafficSearch")
+            .value.toLowerCase();
+
+        const protocol = document
+            .getElementById("protocolFilter")
+            .value.toLowerCase();
+
+        const rows = document
+            .getElementById("trafficTableBody")
+            .getElementsByTagName("tr");
+
+        for (let i = 0; i < rows.length; i++) {
+
+            const rowText = rows[i].textContent.toLowerCase();
+
+            const rowProtocol = rows[i]
+                .cells[5]?.textContent.trim().toLowerCase() || "";
+
+            const matchesSearch = rowText.includes(search);
+
+            const matchesProtocol =
+                !protocol || rowProtocol === protocol;
+
+            rows[i].style.display =
+                matchesSearch && matchesProtocol ? "" : "none";
+        }
+    }
+
+
+    // Export visible network records to CSV
+
+    function exportTrafficCSV() {
+
+        const table = document.querySelector(".traffic-table");
+
+        const rows = Array.from(table.querySelectorAll("tr"))
+            .filter(row => row.style.display !== "none");
+
+        const csv = rows.map(row => {
+
+            return Array.from(row.querySelectorAll("th, td"))
+                .map(cell => {
+                    const value = cell.innerText.replace(/"/g, '""');
+                    return `"${value}"`;
+                })
+                .join(",");
+
+        }).join("\n");
+
+        const blob = new Blob([csv], {
+            type: "text/csv;charset=utf-8;"
+        });
+
+        const link = document.createElement("a");
+
+        link.href = URL.createObjectURL(blob);
+        link.download = "netsentinel_traffic_records.csv";
+
+        link.click();
+
+        URL.revokeObjectURL(link.href);
+    }
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,542 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}NetSentinel-AI | Network Security{% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    >
+
+    <style>
+
+        :root {
+            --sidebar-bg: #142238;
+            --sidebar-hover: #223751;
+            --sidebar-active: #2d5f9a;
+            --primary: #2864a8;
+            --body-bg: #f4f6f9;
+            --text-dark: #25364a;
+            --text-muted: #8491a3;
+            --border-color: #e6eaf0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--body-bg);
+            color: var(--text-dark);
+        }
+
+        /* Main Application Layout */
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background: var(--sidebar-bg);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: margin-left 0.25s ease;
+        }
+
+        .sidebar-brand {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.09);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #244a76;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #8fc4ff;
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            color: #a5b4c7;
+            letter-spacing: 1px;
+            margin-top: 3px;
+        }
+
+        .sidebar-section {
+            padding: 25px 20px 10px;
+            color: #8293aa;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+        }
+
+        .sidebar-nav {
+            padding: 0 12px;
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 7px;
+            color: #c0ccda;
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .nav-link-custom i {
+            font-size: 17px;
+            width: 20px;
+        }
+
+        .nav-link-custom:hover {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .nav-link-custom.active {
+            background: var(--sidebar-active);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .nav-link-disabled {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 7px;
+            color: #8191a6;
+            font-size: 13px;
+            cursor: default;
+        }
+
+        .nav-link-disabled i {
+            font-size: 17px;
+            width: 20px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 18px 20px;
+            border-top: 1px solid rgba(255,255,255,0.09);
+            color: #a5b4c7;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* Main Content Area */
+
+        .main-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation */
+
+        .topbar {
+            height: 70px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-toggle {
+            border: none;
+            background: transparent;
+            color: #43546a;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #40516a;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .system-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            border-radius: 50%;
+            background: #28a36a;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 18px;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .user-avatar {
+            height: 34px;
+            width: 34px;
+            border-radius: 50%;
+            background: #e7effa;
+            color: #285c97;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: #34445b;
+        }
+
+        .user-role {
+            font-size: 10px;
+            color: #8995a5;
+        }
+
+        /* Page Content */
+
+        .page-content {
+            flex: 1;
+            padding: 0;
+        }
+
+        /* Footer */
+
+        .app-footer {
+            padding: 15px 28px;
+            background: #ffffff;
+            border-top: 1px solid var(--border-color);
+            color: #8995a5;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Responsive Layout */
+
+        @media (max-width: 992px) {
+
+            .sidebar {
+                position: fixed;
+                z-index: 1000;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                margin-left: -250px;
+            }
+
+            .sidebar.show {
+                margin-left: 0;
+            }
+
+            .main-area {
+                width: 100%;
+            }
+
+        }
+
+        @media (max-width: 576px) {
+
+            .topbar {
+                padding: 0 15px;
+                height: 62px;
+            }
+
+            .topbar-title {
+                font-size: 12px;
+            }
+
+            .user-name,
+            .user-role {
+                display: none;
+            }
+
+            .system-label {
+                font-size: 10px;
+            }
+
+            .app-footer {
+                padding: 12px 15px;
+            }
+
+        }
+
+    </style>
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="brand-icon">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+
+            <div>
+                <div class="brand-name">NetSentinel-AI</div>
+                <div class="brand-subtitle">NETWORK SECURITY</div>
+            </div>
+
+        </div>
+
+
+        <div class="sidebar-section">
+            MAIN MENU
+        </div>
+
+
+<nav class="sidebar-nav">
+
+    <!-- Dashboard -->
+    <a href="{{ url_for('dashboard.dashboard') }}"
+       class="nav-link-custom {% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}">
+
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Dashboard</span>
+
+    </a>
+
+    <!-- Traffic Monitoring -->
+    <a href="{{ url_for('traffic.traffic') }}"
+       class="nav-link-custom {% if request.endpoint == 'traffic.traffic' %}active{% endif %}">
+
+        <i class="bi bi-activity"></i>
+        <span>Traffic Monitoring</span>
+
+    </a>
+
+    <!-- Pages to be connected later -->
+
+   <a href="{{ url_for('threats.threats') }}"
+   class="nav-link-custom {% if request.endpoint == 'threats.threats' %}active{% endif %}">
+
+    <i class="bi bi-shield-exclamation"></i>
+    <span>Threats</span>
+
+</a>
+
+   <a href="{{ url_for('anomalies.anomalies') }}"
+   class="nav-link-custom {% if request.endpoint == 'anomalies.anomalies' %}active{% endif %}">
+
+    <i class="bi bi-graph-up-arrow"></i>
+    <span>Anomalies</span>
+
+</a>
+
+    <a href="{{ url_for('alerts.alerts') }}"
+   class="nav-link-custom {% if request.endpoint == 'alerts.alerts' %}active{% endif %}">
+
+    <i class="bi bi-bell-fill"></i>
+    <span>Alerts</span>
+
+</a>
+
+   <a href="{{ url_for('reports.reports') }}"
+   class="nav-link-custom {% if request.endpoint == 'reports.reports' %}active{% endif %}">
+    <i class="bi bi-file-earmark-bar-graph"></i>
+    <span>Reports</span>
+</a>
+
+</nav>
+
+
+
+        <div class="sidebar-bottom">
+
+            <div>
+                <i class="bi bi-shield-check me-1"></i>
+                NetSentinel-AI
+            </div>
+
+            <div>Network Security Monitoring</div>
+            <div class="mt-2">Version 1.0.0</div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN AREA -->
+
+    <main class="main-area">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle"
+                        id="menuToggle"
+                        aria-label="Toggle navigation">
+
+                    <i class="bi bi-list"></i>
+
+                </button>
+
+                <span class="topbar-title">
+                    Security Operations Center
+                </span>
+
+            </div>
+
+
+            <div class="topbar-right">
+
+                <div class="system-label">
+                    <span class="status-dot"></span>
+                    Application Available
+                </div>
+
+
+                <div class="user-profile">
+
+                    <div class="user-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div>
+                        <div class="user-name">Administrator</div>
+                        <div class="user-role">System Operator</div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+
+        <section class="page-content">
+
+            {% block content %}
+
+            {% endblock %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="app-footer">
+
+            <span>
+                &copy; 2026 NetSentinel-AI. All rights reserved.
+            </span>
+
+            <span>
+                Network Security Monitoring Platform
+            </span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- Bootstrap JavaScript -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+<!-- Sidebar Toggle -->
+
+<script>
+
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    menuToggle.addEventListener("click", function () {
+
+        sidebar.classList.toggle("show");
+
+    });
+
+</script>
+
+
+{% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

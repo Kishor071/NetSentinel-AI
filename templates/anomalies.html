@@ -1,0 +1,187 @@
+
+{% extends "base.html" %}
+
+{% block title %}Anomaly Detection | NetSentinel-AI{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Page Heading -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Anomaly Detection</h2>
+            <p class="text-muted mb-0">
+                Identify unusual patterns and abnormal network behaviour.
+            </p>
+        </div>
+
+        <button class="btn btn-outline-primary" onclick="location.reload()">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+        </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">TOTAL ANOMALIES</div>
+                    <h3 class="fw-bold mb-0">
+                        {{ anomaly_records|length }}
+                    </h3>
+                    <small class="text-muted">Detected abnormal network flows</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">THREAT-RELATED ANOMALIES</div>
+                    <h3 class="fw-bold text-danger mb-0">
+                        {{ anomaly_records|selectattr('is_threat')|list|length }}
+                    </h3>
+                    <small class="text-muted">Anomalies also classified as threats</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">HIGH SEVERITY</div>
+                    <h3 class="fw-bold text-danger mb-0">
+                        {{ anomaly_records|selectattr('severity', 'equalto', 'HIGH')|list|length }}
+                    </h3>
+                    <small class="text-muted">High-priority anomalies</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Anomaly Records -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-1">Detected Anomalies</h5>
+            <small class="text-muted">
+                Abnormal network activity retrieved from MySQL
+            </small>
+        </div>
+
+        <div class="card-body">
+
+            <!-- Search -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <input
+                        type="text"
+                        id="anomalySearch"
+                        class="form-control"
+                        placeholder="Search by IP, classification or Flow ID..."
+                    >
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="anomalyTable">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Flow ID</th>
+                            <th>Source IP</th>
+                            <th>Destination IP</th>
+                            <th>Classification</th>
+                            <th>Anomaly Score</th>
+                            <th>Severity</th>
+                            <th>Detection Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for anomaly in anomaly_records %}
+                        <tr>
+
+                            <td class="fw-semibold">
+                                {{ anomaly.flow_id }}
+                            </td>
+
+                            <td>{{ anomaly.source_ip }}</td>
+
+                            <td>{{ anomaly.destination_ip }}</td>
+
+                            <td>
+                                <span class="badge bg-dark">
+                                    {{ anomaly.final_classification }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ anomaly.anomaly_score }}
+                            </td>
+
+                            <td>
+                                {% if anomaly.severity == 'HIGH' %}
+                                    <span class="badge bg-danger">HIGH</span>
+                                {% elif anomaly.severity == 'MEDIUM' %}
+                                    <span class="badge bg-warning text-dark">MEDIUM</span>
+                                {% else %}
+                                    <span class="badge bg-success">
+                                        {{ anomaly.severity }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ anomaly.timestamp.strftime('%d %b %Y, %H:%M') }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-activity fs-3 d-block mb-2"></i>
+                                No network anomalies detected.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+
+document.getElementById("anomalySearch").addEventListener("keyup", function () {
+
+    const searchValue = this.value.toLowerCase();
+    const rows = document.querySelectorAll("#anomalyTable tbody tr");
+
+    rows.forEach(function (row) {
+
+        const rowText = row.innerText.toLowerCase();
+
+        row.style.display = rowText.includes(searchValue) ? "" : "none";
+
+    });
+
+});
+
+</script>
+{% endblock %}

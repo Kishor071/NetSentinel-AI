@@ -1,0 +1,500 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .dashboard-container {
+        padding: 24px;
+        color: #243247;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 28px;
+    }
+
+    .dashboard-header h2 {
+        font-size: 25px;
+        font-weight: 700;
+        color: #172b4d;
+        margin-bottom: 5px;
+    }
+
+    .dashboard-subtitle {
+        color: #718096;
+        font-size: 14px;
+    }
+
+    .dashboard-btn {
+        border-radius: 7px;
+        padding: 9px 15px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .stat-card {
+        background: #ffffff;
+        border: 1px solid #e5eaf0;
+        border-radius: 10px;
+        padding: 20px;
+        height: 100%;
+        box-shadow: 0 2px 8px rgba(20, 40, 70, 0.04);
+        transition: transform 0.2s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .stat-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+
+    .stat-label {
+        color: #718096;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .icon-blue {
+        background: #e8f1ff;
+        color: #2864c5;
+    }
+
+    .icon-red {
+        background: #fff0ef;
+        color: #d64545;
+    }
+
+    .icon-orange {
+        background: #fff4e5;
+        color: #d98720;
+    }
+
+    .icon-purple {
+        background: #f1edff;
+        color: #7656c9;
+    }
+
+    .stat-value {
+        font-size: 30px;
+        font-weight: 700;
+        color: #172b4d;
+        margin: 0;
+    }
+
+    .stat-description {
+        font-size: 12px;
+        color: #8995a5;
+        margin-top: 5px;
+    }
+
+    .dashboard-section {
+        background: #ffffff;
+        border: 1px solid #e5eaf0;
+        border-radius: 10px;
+        margin-top: 25px;
+        box-shadow: 0 2px 8px rgba(20, 40, 70, 0.04);
+    }
+
+    .section-header {
+        padding: 20px;
+        border-bottom: 1px solid #edf0f4;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .section-header h5 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #243247;
+        margin: 0;
+    }
+
+    .table-container {
+        padding: 10px 20px 20px;
+    }
+
+    .detection-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+    .detection-table th {
+        color: #718096;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 15px 12px;
+        border-bottom: 1px solid #e8edf3;
+        white-space: nowrap;
+    }
+
+    .detection-table td {
+        padding: 15px 12px;
+        font-size: 13px;
+        color: #43536a;
+        border-bottom: 1px solid #f0f2f5;
+        white-space: nowrap;
+    }
+
+    .detection-table tbody tr:hover {
+        background: #f8faff;
+    }
+
+    .severity {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .severity-high {
+        background: #ffeded;
+        color: #c53030;
+    }
+
+    .severity-medium {
+        background: #fff4df;
+        color: #b7791f;
+    }
+
+    .severity-low {
+        background: #e7f6ed;
+        color: #27804b;
+    }
+
+    .severity-unknown {
+        background: #edf0f4;
+        color: #596579;
+    }
+
+    .classification {
+        font-weight: 600;
+        color: #263d5b;
+    }
+
+    .search-input {
+        border: 1px solid #dce3ec;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 13px;
+        outline: none;
+        width: 220px;
+    }
+
+    .search-input:focus {
+        border-color: #3976c9;
+        box-shadow: 0 0 0 2px rgba(57, 118, 201, 0.1);
+    }
+
+    .dashboard-footer {
+        text-align: right;
+        color: #8995a5;
+        font-size: 12px;
+        margin-top: 18px;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 14px;
+        }
+
+        .stat-value {
+            font-size: 25px;
+        }
+
+        .search-input {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+
+        <div>
+            <h2>Security Dashboard</h2>
+            <p class="dashboard-subtitle">
+                Monitor network activity, threats and security events.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <button class="btn btn-outline-secondary dashboard-btn"
+                    onclick="window.location.reload()">
+                &#8635; Refresh
+            </button>
+
+            <a href="{{ url_for('dashboard.dashboard') }}"
+               class="btn btn-primary dashboard-btn">
+                Dashboard Overview
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Summary Statistics -->
+    <div class="row g-3">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+
+                <div class="stat-card-header">
+                    <span class="stat-label">TOTAL DETECTIONS</span>
+                    <div class="stat-icon icon-blue">&#9679;</div>
+                </div>
+
+                <h3 class="stat-value">
+                    {{ stats.total_detections or 0 }}
+                </h3>
+
+                <p class="stat-description">
+                    Total recorded network events
+                </p>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+
+                <div class="stat-card-header">
+                    <span class="stat-label">ACTIVE THREATS</span>
+                    <div class="stat-icon icon-red">&#9888;</div>
+                </div>
+
+                <h3 class="stat-value">
+                    {{ stats.total_threats or 0 }}
+                </h3>
+
+                <p class="stat-description">
+                    Records classified as threats
+                </p>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+
+                <div class="stat-card-header">
+                    <span class="stat-label">ANOMALIES</span>
+                    <div class="stat-icon icon-orange">&#9678;</div>
+                </div>
+
+                <h3 class="stat-value">
+                    {{ stats.total_anomalies or 0 }}
+                </h3>
+
+                <p class="stat-description">
+                    Unusual network activity detected
+                </p>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+
+                <div class="stat-card-header">
+                    <span class="stat-label">HIGH SEVERITY</span>
+                    <div class="stat-icon icon-purple">&#9888;</div>
+                </div>
+
+                <h3 class="stat-value">
+                    {{ stats.high_severity or 0 }}
+                </h3>
+
+                <p class="stat-description">
+                    High-priority security events
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Recent Detections -->
+    <div class="dashboard-section">
+
+        <div class="section-header">
+
+            <div>
+                <h5>Recent Security Detections</h5>
+                <small class="text-muted">
+                    Latest network events recorded in the database
+                </small>
+            </div>
+
+            <input
+                type="text"
+                id="detectionSearch"
+                class="search-input"
+                placeholder="Search detection records..."
+                onkeyup="filterDetections()"
+            >
+
+        </div>
+
+
+        <div class="table-container">
+
+            <div class="table-responsive">
+
+                <table class="detection-table">
+
+                    <thead>
+                        <tr>
+                            <th>Flow ID</th>
+                            <th>Source IP</th>
+                            <th>Destination IP</th>
+                            <th>Protocol</th>
+                            <th>Classification</th>
+                            <th>Severity</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="detectionTableBody">
+
+                        {% for detection in recent_detections %}
+
+                        <tr>
+
+                            <td>
+                                {{ detection.flow_id }}
+                            </td>
+
+                            <td>
+                                {{ detection.source_ip }}
+                            </td>
+
+                            <td>
+                                {{ detection.destination_ip }}
+                            </td>
+
+                            <td>
+                                {{ detection.protocol or 'N/A' }}
+                            </td>
+
+                            <td class="classification">
+                                {{ detection.final_classification or 'Unknown' }}
+                            </td>
+
+                            <td>
+                                {% set severity = (detection.severity or 'UNKNOWN') | upper %}
+
+                                <span class="severity
+                                    {% if severity == 'HIGH' %}
+                                        severity-high
+                                    {% elif severity == 'MEDIUM' %}
+                                        severity-medium
+                                    {% elif severity == 'LOW' %}
+                                        severity-low
+                                    {% else %}
+                                        severity-unknown
+                                    {% endif %}">
+
+                                    {{ severity }}
+
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if detection.timestamp %}
+                                    {{ detection.timestamp.strftime('%d %b %Y, %H:%M') }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <strong>No detection records found.</strong>
+                                <br>
+                                <small class="text-muted">
+                                    Network detection records will appear here when available.
+                                </small>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="dashboard-footer">
+        NetSentinel-AI | Network Security Monitoring Platform
+    </div>
+
+</div>
+
+
+<!-- Detection Table Search -->
+<script>
+    function filterDetections() {
+
+        const searchInput = document
+            .getElementById("detectionSearch")
+            .value.toLowerCase();
+
+        const rows = document
+            .getElementById("detectionTableBody")
+            .getElementsByTagName("tr");
+
+        for (let i = 0; i < rows.length; i++) {
+
+            const rowText = rows[i].textContent.toLowerCase();
+
+            rows[i].style.display =
+                rowText.includes(searchInput) ? "" : "none";
+        }
+    }
+</script>
+
+{% endblock %}
